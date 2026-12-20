@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized tournament administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authMethod": { "type": "string", "enum": ["manual", "passcode"] },
+        "passcodeProof": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["uid", "label", "createdAt", "createdBy"]
+    },
+    "AdminPasscodeConfig": {
+      "title": "AdminPasscodeConfig",
+      "description": "Primary-admin-managed SHA-256 hash of the shared tournament admin passcode used by referees to unlock co-admin access without sharing the primary Google password.",
+      "type": "object",
+      "properties": {
+        "passcodeHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "enabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["passcodeHash", "enabled", "updatedBy", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Basketball Shooting Challenge tournament configuration, Swiss-system schedule parameters, forbidden pairs, and status.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "edition": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "startDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "endDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "halfDurationSeconds": { "type": "number" },
+        "winPoints": { "type": "number" },
+        "lossPoints": { "type": "number" },
+        "format": { "type": "string", "enum": ["round_robin", "swiss"] },
+        "swissRounds": { "type": "number" },
+        "parallelCourts": { "type": "number" },
+        "dailyStartTime": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "slotDurationMinutes": { "type": "number" },
+        "roundBreakMinutes": { "type": "number" },
+        "forbiddenPairs": { "type": "array", "description": "Bounded list of 'teamId1::teamId2' encoded pair strings." },
+        "status": { "type": "string", "enum": ["upcoming", "live", "completed"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "edition",
+        "venue",
+        "startDate",
+        "endDate",
+        "halfDurationSeconds",
+        "winPoints",
+        "lossPoints",
+        "status",
+        "visibility",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Round-robin group within a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "displayOrder": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "name", "displayOrder", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Participating basketball team in a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "shortCode": { "type": "string", "minLength": 2, "maxLength": 6 },
+        "captainName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "accentColor": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "isDisqualified": { "type": "boolean" },
+        "disqualificationReason": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "disqualifiedAt": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "groupId", "name", "shortCode", "captainName", "accentColor", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "Player registered to a team roster.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "jerseyNumber": { "type": "string", "minLength": 0, "maxLength": 6 },
+        "isCaptain": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "teamId", "name", "jerseyNumber", "isCaptain", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Scheduled, live, or completed Basketball Shooting Challenge match with Swiss/knockout stage metadata, Bye/Walkover flags, official scoresheet rows, timer state, tie-break data, and official sign-off.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "matchNo": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "stage": { "type": "string", "enum": ["group", "swiss", "semifinal", "third_place", "final"] },
+        "roundNumber": { "type": "number" },
+        "stageLabel": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "scheduledAt": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "court": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "team1Id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "team2Id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tossWinner": { "type": "string", "enum": ["", "team1", "team2"] },
+        "shootingFirst": { "type": "string", "enum": ["", "team1", "team2"] },
+        "umpireName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "scoringJudgeName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "timekeeperName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "halfDurationSeconds": { "type": "number" },
+        "status": { "type": "string", "enum": ["scheduled", "live", "tiebreak", "completed"] },
+        "activeHalf": { "type": "number" },
+        "timerRunning": { "type": "boolean" },
+        "timerRemainingSec": { "type": "number" },
+        "timerStartedAtMs": { "type": "number" },
+        "team1Rows": { "type": "array" },
+        "team2Rows": { "type": "array" },
+        "team1TieBreak": { "type": "array" },
+        "team2TieBreak": { "type": "array" },
+        "team1BaseScore": { "type": "number" },
+        "team2BaseScore": { "type": "number" },
+        "team1ExtraScore": { "type": "number" },
+        "team2ExtraScore": { "type": "number" },
+        "team1TotalScore": { "type": "number" },
+        "team2TotalScore": { "type": "number" },
+        "winnerTeamId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "walkoverReason": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "isBye": { "type": "boolean" },
+        "isDoubleDisqualification": { "type": "boolean" },
+        "umpireSignature": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "judgeSignature": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "team1CaptainSignature": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "team2CaptainSignature": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tournamentId",
+        "groupId",
+        "matchNo",
+        "scheduledAt",
+        "court",
+        "team1Id",
+        "team2Id",
+        "tossWinner",
+        "umpireName",
+        "scoringJudgeName",
+        "timekeeperName",
+        "halfDurationSeconds",
+        "status",
+        "activeHalf",
+        "timerRunning",
+        "timerRemainingSec",
+        "timerStartedAtMs",
+        "team1Rows",
+        "team2Rows",
+        "team1TieBreak",
+        "team2TieBreak",
+        "team1BaseScore",
+        "team2BaseScore",
+        "team1ExtraScore",
+        "team2ExtraScore",
+        "team1TotalScore",
+        "team2TotalScore",
+        "winnerTeamId",
+        "umpireSignature",
+        "judgeSignature",
+        "team1CaptainSignature",
+        "team2CaptainSignature",
+        "visibility",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OverlayHeartbeat": {
+      "title": "OverlayHeartbeat",
+      "description": "Live connection heartbeat reported by an active PRISM Live / OBS broadcast overlay client so admins can monitor Stream Health.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["court", "match"] },
+        "court": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "matchId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "matchNo": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "orientation": { "type": "string", "enum": ["landscape", "portrait"] },
+        "viewportWidth": { "type": "number" },
+        "viewportHeight": { "type": "number" },
+        "style": { "type": "string", "enum": ["bar", "compact"] },
+        "autoState": { "type": "string", "enum": ["live", "final", "up_next", "waiting"] },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastPingAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tournamentId",
+        "mode",
+        "court",
+        "matchId",
+        "matchNo",
+        "orientation",
+        "viewportWidth",
+        "viewportHeight",
+        "style",
+        "autoState",
+        "senderUid",
+        "createdAt",
+        "lastPingAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/adminConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdminPasscodeConfig" },
+      "description": "Private admin passcode hash configuration managed strictly by the primary organizer and verified server-side by Firestore security rules."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs allowed to manage tournaments and live scores."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Basketball Shooting Challenge tournaments readable publicly and managed by admins."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Round-robin groups belonging to a tournament."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Teams participating in a tournament and optionally assigned to a group."
+    },
+    "/players/{playerId}": {
+      "schema": { "$ref": "#/entities/Player" },
+      "description": "Players belonging to a team in a tournament."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Fixtures, live scoresheet state, Swiss/Bye/Walkover metadata, timer state, tie-break scores, and official results."
+    },
+    "/overlayHeartbeats/{channelId}": {
+      "schema": { "$ref": "#/entities/OverlayHeartbeat" },
+      "description": "Active broadcast overlay connection heartbeats read by admins for Stream Health monitoring."
+    }
+  }
+}

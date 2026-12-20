@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --pastel-canvas: #F7F6F2;
+  --pastel-surface: #FFFFFF;
+  --pastel-subtle: #F2F0EA;
+  --pastel-border: #E5E2D9;
+  --pastel-ink: #26303D;
+  --pastel-muted: #64707E;
+  --pastel-blue-bg: #EDF3F9;
+  --pastel-blue-border: #D5E2F0;
+  --pastel-blue-ink: #2D4561;
+  --pastel-peach-bg: #FBF1E8;
+  --pastel-peach-border: #EFD9C4;
+  --pastel-peach-ink: #A85932;
+  --pastel-sage-bg: #EAF3EE;
+  --pastel-sage-border: #CCE0D4;
+  --pastel-sage-ink: #2E624A;
+  --pastel-butter-bg: #FCF6E6;
+  --pastel-butter-border: #EBDCBA;
+  --pastel-butter-ink: #7F5E1E;
+  --pastel-rose-bg: #FAEDEE;
+  --pastel-rose-border: #EACCD0;
+  --pastel-rose-ink: #8E3C45;
+  --pastel-lavender-bg: #F2EFFA;
+  --pastel-lavender-border: #DDD6F0;
+  --pastel-lavender-ink: #4F4278;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--pastel-canvas);
+    color: var(--pastel-ink);
+    overscroll-behavior-y: contain;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Transparent canvas for YouTube / PRISM Live Studio / OBS browser overlay mode */
+html.overlay-transparent,
+html.overlay-transparent body,
+html.overlay-transparent #root {
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe-area bottom padding helper for iOS notched phones */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide scrollbars cleanly on horizontal mobile filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Full-viewport single-page landscape overlay when mobile device stays in portrait */
+.landscape-rotated-viewport {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
+
+/* Subtle live score flicker feedback for referees when a basket is scored */
+@keyframes score-flicker-dark {
+  0% {
+    color: #FFFFFF;
+    text-shadow: 0 0 0 rgba(134, 210, 175, 0);
+    transform: scale(1);
+  }
+  20% {
+    color: #A7DFC2;
+    text-shadow: 0 0 10px rgba(134, 210, 175, 0.65);
+    transform: scale(1.12);
+  }
+  45% {
+    color: #FFFFFF;
+    text-shadow: 0 0 2px rgba(242, 184, 146, 0.35);
+    transform: scale(1.02);
+  }
+  70% {
+    color: #F4C49F;
+    text-shadow: 0 0 8px rgba(242, 184, 146, 0.6);
+    transform: scale(1.07);
+  }
+  100% {
+    color: #FFFFFF;
+    text-shadow: 0 0 0 rgba(134, 210, 175, 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes score-flicker-light {
+  0% {
+    color: #2D4561;
+    transform: scale(1);
+  }
+  25% {
+    color: #2E6E52;
+    transform: scale(1.12);
+  }
+  50% {
+    color: #2D4561;
+    transform: scale(1.02);
+  }
+  75% {
+    color: #C96A3B;
+    transform: scale(1.07);
+  }
+  100% {
+    color: #2D4561;
+    transform: scale(1);
+  }
+}
+
+.animate-score-flicker {
+  display: inline-block;
+  animation: score-flicker-dark 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-score-flicker-light {
+  display: inline-block;
+  animation: score-flicker-light 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes score-flicker-dark {
+    0%, 100% { opacity: 1; }
+    35% { opacity: 0.7; color: #A7DFC2; }
+    70% { opacity: 0.85; color: #F4C49F; }
+  }
+  @keyframes score-flicker-light {
+    0%, 100% { opacity: 1; }
+    40% { opacity: 0.7; color: #2E6E52; }
+  }
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm 11mm 14mm 11mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-size: 10pt;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-root-shell {
+    min-height: auto !important;
+    padding-bottom: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .print-main-container {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: 1px solid #94A3B8 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+  }
+
+  /* Editorial Tournament Report Tables (Fixtures, Standings, Player Leaderboard) */
+  .print-report-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 8.5pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .print-report-table thead {
+    display: table-header-group;
+  }
+
+  .print-report-table tfoot {
+    display: table-footer-group;
+  }
+
+  .print-report-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-report-table th {
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
+    border-top: 1.5px solid #0F172A !important;
+    border-bottom: 1.5px solid #0F172A !important;
+    padding: 5px 5px !important;
+    font-size: 7.75pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .print-report-table td {
+    border-bottom: 1px solid #CBD5E1 !important;
+    padding: 5px 5px !important;
+    vertical-align: middle;
+  }
+
+  .print-report-table tbody tr:nth-child(even) td {
+    background-color: #F8FAFC !important;
+  }
+
+  /* Force all responsive-hidden statistical columns to appear on printouts */
+  .print-col {
+    display: table-cell !important;
+  }
+
+  .print-section {
+    border: 1px solid #94A3B8 !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    overflow: visible !important;
+  }
+
+  .print-overflow-visible {
+    overflow: visible !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-keep-with-next {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
